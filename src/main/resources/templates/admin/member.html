@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Member')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('admin')}"></header>
+<main>
+    <div th:replace="~{fragments :: messages}"></div>
+    <div class="bar">
+        <h1 style="margin:0">
+            <span th:text="${p.member().name}">Name</span>
+            <span class="tag" th:classappend="${p.member().type}" th:text="${p.member().type}">T</span>
+        </h1>
+        <span>
+            <a class="btn sec" th:href="@{/admin/members}">Back</a>
+            <a class="btn" th:href="@{/admin/members/{id}/edit(id=${p.member().id})}">Edit</a>
+            <form class="inline" method="post" th:action="@{/admin/members/{id}/delete(id=${p.member().id})}"
+                  onsubmit="return confirm('Delete this member with all visits, enrollments and requests?')">
+                <button class="btn danger" type="submit">Delete</button></form>
+        </span>
+    </div>
+
+    <div class="stats">
+        <div class="stat"><b th:text="${p.member().id}">M001</b><span>member ID</span></div>
+        <div class="stat"><b th:text="${p.member().age}">0</b><span>age</span></div>
+        <div class="stat"><b th:text="${#numbers.formatDecimal(p.member().monthlyFee, 1, 'WHITESPACE', 2, 'POINT')}">0</b><span>monthly fee</span></div>
+        <div class="stat"><b th:text="${#numbers.formatDecimal(p.member().monthlyPayment, 1, 'WHITESPACE', 2, 'POINT')}">0</b><span>pays per month</span></div>
+        <div class="stat"><b th:text="${p.visitsCount()}">0</b><span>visits</span></div>
+        <div class="stat" th:if="${isPremium}"><b th:text="${p.member().freeSessions}">0</b><span>free sessions</span></div>
+        <div class="stat" th:if="${isPremium}"><b th:text="${p.loyaltyBonus()}">0</b><span>loyalty bonus</span></div>
+    </div>
+
+    <div class="grid">
+        <div class="card" th:if="${canChangeType}">
+            <h2>Change type</h2>
+            <form method="post" class="row" th:action="@{/admin/members/{id}/type(id=${p.member().id})}">
+                <div><label for="type">New type</label>
+                    <select id="type" name="type">
+                        <option value="BASIC" th:selected="${p.member().type.name() == 'BASIC'}">BASIC</option>
+                        <option value="STANDARD" th:selected="${p.member().type.name() == 'STANDARD'}">STANDARD</option>
+                    </select></div>
+                <button class="btn" type="submit">Change</button>
+            </form>
+        </div>
+        <div class="card" th:if="${isPremium}">
+            <h2>Trainer</h2>
+            <form method="post" class="row" th:action="@{/admin/members/{id}/trainer(id=${p.member().id})}">
+                <div><label for="license">Assigned trainer</label>
+                    <select id="license" name="license">
+                        <option value="">- none -</option>
+                        <option th:each="t : ${trainers}" th:value="${t.license}"
+                                th:text="${t.name} + ' (' + ${t.license} + ')'"
+                                th:selected="${p.member().trainerLicense == t.license}">T01</option>
+                    </select></div>
+                <button class="btn" type="submit">Save</button>
+            </form>
+        </div>
+        <div class="card" th:if="${p.member().type.name() == 'CORPORATE'}">
+            <h2>Company</h2>
+            <p th:text="${p.member().company} + ', ' + ${p.member().employees} + ' employees'">c</p>
+        </div>
+        <div class="card" th:if="${p.member().type.name() == 'STUDENT'}">
+            <h2>University</h2>
+            <p th:text="${p.member().university} + ', discount ' + ${p.member().discount} + '%'">u</p>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <h2>Group classes</h2>
+            <ul>
+                <li th:each="c : ${p.classes()}"><a th:href="@{/admin/classes/{id}(id=${c.id})}" th:text="${c.title}">Yoga</a></li>
+            </ul>
+            <p class="muted" th:if="${p.classes().isEmpty()}">Not enrolled in any class.</p>
+        </div>
+        <div class="card">
+            <h2>Requests</h2>
+            <ul>
+                <li th:each="r : ${p.requests()}" th:text="'#' + ${r.id} + ' ' + ${r.type} + ' - ' + ${r.status}">r</li>
+            </ul>
+            <p class="muted" th:if="${p.requests().isEmpty()}">No requests.</p>
+        </div>
+        <div class="card">
+            <h2>Recent visits</h2>
+            <ul>
+                <li th:each="v : ${p.visits()}" th:text="${#temporals.format(v.time(), 'dd.MM.yyyy HH:mm')}">d</li>
+            </ul>
+            <p class="muted" th:if="${p.visits().isEmpty()}">No visits.</p>
+        </div>
+    </div>
+</main>
+</body>
+</html>

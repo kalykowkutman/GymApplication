@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Member form')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('admin')}"></header>
+<main style="max-width:620px">
+    <div th:replace="~{fragments :: messages}"></div>
+    <div class="card">
+        <h1 th:text="${editing} ? 'Edit member ' + ${memberId} : 'New member'">Member</h1>
+        <form th:action="${action}" th:object="${form}" method="post">
+            <label for="type">Type</label>
+            <select id="type" th:field="*{type}" th:disabled="${editing}" onchange="toggle()">
+                <option th:each="t : ${types}" th:value="${t}" th:text="${t}">STANDARD</option>
+            </select>
+            <p class="muted" th:if="${editing}">The type is changed on the member page (BASIC / STANDARD only).</p>
+            <label for="name">Full name</label>
+            <input id="name" th:field="*{name}" required="required"/>
+            <label for="age">Age</label>
+            <input id="age" type="number" min="0" max="120" th:field="*{age}" required="required"/>
+            <label for="monthlyFee">Monthly fee, som</label>
+            <input id="monthlyFee" type="number" step="0.01" min="0" th:field="*{monthlyFee}" required="required"/>
+
+            <div id="t-CORPORATE" class="hide">
+                <label for="company">Company</label>
+                <input id="company" th:field="*{company}"/>
+                <label for="employees">Employees</label>
+                <input id="employees" type="number" min="1" th:field="*{employees}"/>
+            </div>
+            <div id="t-STUDENT" class="hide">
+                <label for="university">University</label>
+                <input id="university" th:field="*{university}"/>
+                <label for="discount">Discount, %</label>
+                <input id="discount" type="number" step="0.5" min="0" max="100" th:field="*{discount}"/>
+            </div>
+            <div id="t-PREMIUM" class="hide">
+                <label for="freeSessions">Free personal sessions</label>
+                <input id="freeSessions" type="number" min="0" th:field="*{freeSessions}"/>
+                <label for="trainerLicense">Trainer</label>
+                <select id="trainerLicense" th:field="*{trainerLicense}">
+                    <option value="">- none -</option>
+                    <option th:each="t : ${trainers}" th:value="${t.license}" th:text="${t.name} + ' (' + ${t.license} + ')'">T01</option>
+                </select>
+            </div>
+            <p></p>
+            <button class="btn" type="submit">Save</button>
+            <a class="btn sec" th:href="${editing} ? @{/admin/members/{id}(id=${memberId})} : @{/admin/members}">Cancel</a>
+        </form>
+    </div>
+</main>
+<script>
+    function toggle() {
+        var t = document.getElementById('type').value;
+        ['CORPORATE', 'STUDENT', 'PREMIUM'].forEach(function (x) {
+            document.getElementById('t-' + x).classList.toggle('hide', x !== t);
+        });
+    }
+    toggle();
+</script>
+</body>
+</html>

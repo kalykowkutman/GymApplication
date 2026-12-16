@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Trainers')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('admin')}"></header>
+<main>
+    <div th:replace="~{fragments :: messages}"></div>
+    <h1>Trainers</h1>
+    <div class="card">
+        <h2>Add trainer</h2>
+        <form class="row" method="post" th:action="@{/admin/trainers}">
+            <div><label for="license">License</label><input id="license" name="license" required="required"/></div>
+            <div><label for="name">Name</label><input id="name" name="name" required="required"/></div>
+            <div><label for="spec">Specialization</label><input id="spec" name="specialization" required="required"/></div>
+            <button class="btn" type="submit">Add</button>
+        </form>
+    </div>
+    <div class="card tw">
+        <table>
+            <tr><th>License</th><th>Name / specialization</th><th>Premium clients</th><th></th></tr>
+            <tr th:each="ti : ${trainers}">
+                <td th:text="${ti.trainer().license}">T01</td>
+                <td>
+                    <form class="row" method="post" th:action="@{/admin/trainers/{l}/edit(l=${ti.trainer().license})}">
+                        <input name="name" th:value="${ti.trainer().name}" required="required"/>
+                        <input name="specialization" th:value="${ti.trainer().specialization}" required="required"/>
+                        <button class="btn sec sm" type="submit">Save</button>
+                    </form>
+                </td>
+                <td>
+                    <span th:each="c, st : ${ti.clients()}">
+                        <a th:href="@{/admin/members/{id}(id=${c.id})}" th:text="${c.name}">c</a><span th:unless="${st.last}">, </span>
+                    </span>
+                    <span class="muted" th:if="${ti.clients().isEmpty()}">-</span>
+                </td>
+                <td class="num">
+                    <form class="inline" method="post" th:action="@{/admin/trainers/{l}/delete(l=${ti.trainer().license})}"
+                          onsubmit="return confirm('Delete this trainer? His clients stay without a trainer.')">
+                        <button class="btn danger sm" type="submit">Delete</button></form>
+                </td>
+            </tr>
+            <tr th:if="${trainers.isEmpty()}"><td colspan="4" class="muted">No trainers.</td></tr>
+        </table>
+    </div>
+</main>
+</body>
+</html>

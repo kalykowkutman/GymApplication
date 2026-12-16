@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Home')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('public')}"></header>
+<main>
+    <div class="hero">
+        <h1>Fitness Gym Membership Service</h1>
+        <p class="muted">Members, trainers, group classes, entrance queue and service requests in one place.</p>
+    </div>
+    <div class="grid">
+        <div class="card">
+            <h2>I am a member</h2>
+            <p class="muted">Check in, join group classes, renew your membership and send requests to the staff.</p>
+            <a class="btn" th:href="@{/customer/login}">Member login</a>
+            <a class="btn sec" th:href="@{/customer/signup}">Sign up</a>
+        </div>
+        <div class="card">
+            <h2>I am staff</h2>
+            <p class="muted">Manage members, trainers and classes, let people in, serve requests and see the report.</p>
+            <a class="btn" th:href="@{/admin/login}">Admin panel</a>
+        </div>
+    </div>
+</main>
+</body>
+</html>

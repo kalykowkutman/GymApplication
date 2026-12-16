@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('My page')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('customer')}"></header>
+<main>
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <div class="bar">
+        <h1 style="margin:0">
+            <span th:text="${p.member().name}">Name</span>
+            <span class="tag" th:classappend="${p.member().type}" th:text="${p.member().type}">TYPE</span>
+        </h1>
+        <span class="muted" th:text="'ID ' + ${p.member().id} + ', age ' + ${p.member().age}">ID</span>
+    </div>
+
+    <div class="stats">
+        <div class="stat"><b th:text="${#numbers.formatDecimal(p.member().monthlyPayment, 1, 'WHITESPACE', 2, 'POINT')}">0</b><span>som / month</span></div>
+        <div class="stat"><b th:text="${p.visitsCount()}">0</b><span>visits</span></div>
+        <div class="stat" th:if="${p.member().type.name() == 'PREMIUM'}"><b th:text="${p.member().freeSessions}">0</b><span>free personal sessions</span></div>
+        <div class="stat" th:if="${p.member().type.name() == 'PREMIUM'}"><b th:text="${p.loyaltyBonus()}">0</b><span>loyalty bonus points</span></div>
+        <div class="stat" th:if="${p.member().type.name() == 'STUDENT'}"><b th:text="${p.member().discount} + '%'">0</b><span th:text="'discount, ' + ${p.member().university}">discount</span></div>
+        <div class="stat" th:if="${p.member().type.name() == 'CORPORATE'}"><b th:text="${p.member().employees}">0</b><span th:text="'employees, ' + ${p.member().company}">employees</span></div>
+        <div class="stat" th:if="${p.member().type.name() == 'PREMIUM'}"><b th:text="${p.trainer() != null ? p.trainer().name : 'none'}">-</b><span>your trainer</span></div>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <h2>Entrance</h2>
+            <p class="muted" th:if="${p.waitingAtEntrance()}">You are waiting in the entrance queue.</p>
+            <form th:action="@{/customer/arrive}" method="post" th:unless="${p.waitingAtEntrance()}">
+                <p class="muted">Join the line at the entrance. Staff will admit you and register your visit.</p>
+                <button class="btn" type="submit">I have arrived</button>
+            </form>
+        </div>
+        <div class="card">
+            <h2>Renew membership</h2>
+            <form th:action="@{/customer/renew}" method="post" class="row">
+                <div><label for="months">Months</label>
+                    <input id="months" name="months" type="number" min="1" value="1" required="required"/></div>
+                <button class="btn" type="submit">Calculate price</button>
+            </form>
+        </div>
+        <div class="card">
+            <h2>Send a request</h2>
+            <form th:action="@{/customer/requests}" method="post" class="row">
+                <div><label for="rtype">Type</label>
+                    <select id="rtype" name="type">
+                        <option th:each="t : ${requestTypes}" th:value="${t}" th:text="${t}">LOCKER</option>
+                    </select></div>
+                <button class="btn" type="submit">Send</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Group classes</h2>
+        <div class="tw"><table>
+            <tr><th>Class</th><th>Places</th><th></th></tr>
+            <tr th:each="ci : ${classes}">
+                <td th:text="${ci.groupClass().title}">Yoga</td>
+                <td th:text="${ci.taken()} + ' / ' + ${ci.groupClass().capacity}">1 / 3</td>
+                <td class="num">
+                    <form class="inline" method="post" th:if="${ci.enrolled()}"
+                          th:action="@{/customer/classes/{id}/leave(id=${ci.groupClass().id})}">
+                        <button class="btn sec sm" type="submit">Leave</button></form>
+                    <form class="inline" method="post" th:if="${!ci.enrolled() and !ci.full()}"
+                          th:action="@{/customer/classes/{id}/enroll(id=${ci.groupClass().id})}">
+                        <button class="btn sm" type="submit">Enroll</button></form>
+                    <span class="muted" th:if="${!ci.enrolled() and ci.full()}">full</span>
+                </td>
+            </tr>
+            <tr th:if="${classes.isEmpty()}"><td colspan="3" class="muted">No classes yet.</td></tr>
+        </table></div>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <h2>My requests</h2>
+            <div class="tw"><table>
+                <tr><th>#</th><th>Type</th><th>Status</th></tr>
+                <tr th:each="r : ${p.requests()}">
+                    <td th:text="${r.id}">1</td><td th:text="${r.type}">LOCKER</td>
+                    <td><span class="tag" th:classappend="${r.status}" th:text="${r.status}">NEW</span></td>
+                </tr>
+                <tr th:if="${p.requests().isEmpty()}"><td colspan="3" class="muted">No requests.</td></tr>
+            </table></div>
+        </div>
+        <div class="card">
+            <h2>Visit history</h2>
+            <div class="tw"><table>
+                <tr th:each="v : ${p.visits()}"><td th:text="${#temporals.format(v.time(), 'dd.MM.yyyy HH:mm')}">date</td></tr>
+                <tr th:if="${p.visits().isEmpty()}"><td class="muted">No visits yet.</td></tr>
+            </table></div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

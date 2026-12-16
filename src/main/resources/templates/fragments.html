@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title th:text="${title} + ' - Gym Service'">Gym Service</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<header class="nav" th:fragment="nav(area)">
+    <div class="in">
+        <a class="brand" th:href="@{/}">GYM SERVICE</a>
+        <th:block th:if="${area == 'admin'}">
+            <a class="l" th:href="@{/admin}">Dashboard</a>
+            <a class="l" th:href="@{/admin/members}">Members</a>
+            <a class="l" th:href="@{/admin/trainers}">Trainers</a>
+            <a class="l" th:href="@{/admin/classes}">Classes</a>
+            <a class="l" th:href="@{/admin/queue}">Queues</a>
+            <span class="sp"></span>
+            <a class="l" th:href="@{/admin/logout}">Log out</a>
+        </th:block>
+        <th:block th:if="${area == 'customer'}">
+            <a class="l" th:href="@{/customer}">My page</a>
+            <span class="sp"></span>
+            <a class="l" th:href="@{/customer/logout}">Log out</a>
+        </th:block>
+        <th:block th:if="${area == 'public'}">
+            <a class="l" th:href="@{/customer/login}">Customer</a>
+            <a class="l" th:href="@{/admin/login}">Admin</a>
+        </th:block>
+    </div>
+</header>
+<div th:fragment="messages">
+    <div class="alert error" th:if="${error != null}" th:text="${error}">error</div>
+    <div class="alert ok" th:if="${info != null}" th:text="${info}">info</div>
+</div>
+</body>
+</html>

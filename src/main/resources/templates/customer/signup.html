@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Sign up')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('public')}"></header>
+<main style="max-width:560px">
+    <div th:replace="~{fragments :: messages}"></div>
+    <div class="card">
+        <h1>Become a member</h1>
+        <form th:action="@{/customer/signup}" th:object="${form}" method="post">
+            <label for="type">Membership</label>
+            <select id="type" th:field="*{type}" onchange="toggle()">
+                <option th:each="t : ${types}" th:value="${t}"
+                        th:text="${t} + ' - ' + ${#numbers.formatDecimal(prices.get(t), 1, 0)} + ' som / month'">STANDARD</option>
+            </select>
+            <label for="name">Full name</label>
+            <input id="name" th:field="*{name}" required="required"/>
+            <label for="age">Age</label>
+            <input id="age" type="number" min="0" max="120" th:field="*{age}" required="required"/>
+            <div id="t-CORPORATE" class="hide">
+                <label for="company">Company</label>
+                <input id="company" th:field="*{company}"/>
+                <label for="employees">Number of employees (the company pays for each one)</label>
+                <input id="employees" type="number" min="1" th:field="*{employees}"/>
+            </div>
+            <div id="t-STUDENT" class="hide">
+                <label for="university">University (25% student discount)</label>
+                <input id="university" th:field="*{university}"/>
+            </div>
+            <p></p>
+            <button class="btn" type="submit">Sign up</button>
+        </form>
+    </div>
+</main>
+<script>
+    function toggle() {
+        var t = document.getElementById('type').value;
+        ['CORPORATE', 'STUDENT'].forEach(function (x) {
+            document.getElementById('t-' + x).classList.toggle('hide', x !== t);
+        });
+    }
+    toggle();
+</script>
+</body>
+</html>

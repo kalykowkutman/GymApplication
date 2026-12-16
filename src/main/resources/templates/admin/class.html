@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Class')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('admin')}"></header>
+<main>
+    <div th:replace="~{fragments :: messages}"></div>
+    <div class="bar">
+        <h1 style="margin:0" th:text="${c.title} + ' (' + ${c.id} + ')'">Yoga</h1>
+        <span>
+            <a class="btn sec" th:href="@{/admin/classes}">Back</a>
+            <form class="inline" method="post" th:action="@{/admin/classes/{id}/delete(id=${c.id})}"
+                  onsubmit="return confirm('Delete this class?')">
+                <button class="btn danger" type="submit">Delete</button></form>
+        </span>
+    </div>
+    <div class="grid">
+        <div class="card">
+            <h2>Edit</h2>
+            <form method="post" th:action="@{/admin/classes/{id}/edit(id=${c.id})}">
+                <label for="title">Title</label>
+                <input id="title" name="title" th:value="${c.title}" required="required"/>
+                <label for="capacity">Capacity</label>
+                <input id="capacity" name="capacity" type="number" min="1" th:value="${c.capacity}" required="required"/>
+                <p></p><button class="btn" type="submit">Save</button>
+            </form>
+        </div>
+        <div class="card">
+            <h2>Enroll a member</h2>
+            <form method="post" th:action="@{/admin/classes/{id}/enroll(id=${c.id})}">
+                <label for="memberId">Member</label>
+                <select id="memberId" name="memberId">
+                    <option th:each="m : ${members}" th:value="${m.id}" th:text="${m.name} + ' (' + ${m.id} + ')'">M001</option>
+                </select>
+                <p></p><button class="btn" type="submit">Enroll</button>
+            </form>
+        </div>
+    </div>
+    <div class="card tw">
+        <h2 th:text="'Participants (' + ${participants.size()} + ' / ' + ${c.capacity} + ')'">Participants</h2>
+        <table>
+            <tr th:each="m : ${participants}">
+                <td><a th:href="@{/admin/members/{id}(id=${m.id})}" th:text="${m.name}">Name</a></td>
+                <td><span class="tag" th:classappend="${m.type}" th:text="${m.type}">T</span></td>
+                <td class="num">
+                    <form class="inline" method="post" th:action="@{/admin/classes/{id}/remove(id=${c.id})}">
+                        <input type="hidden" name="memberId" th:value="${m.id}"/>
+                        <button class="btn sec sm" type="submit">Remove</button></form>
+                </td>
+            </tr>
+            <tr th:if="${participants.isEmpty()}"><td class="muted">Nobody yet.</td></tr>
+        </table>
+    </div>
+</main>
+</body>
+</html>

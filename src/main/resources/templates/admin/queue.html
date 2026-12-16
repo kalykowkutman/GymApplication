@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Queues')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('admin')}"></header>
+<main>
+    <div th:replace="~{fragments :: messages}"></div>
+    <h1>Queues</h1>
+    <div class="grid">
+        <div class="card">
+            <div class="bar"><h2 style="margin:0">Entrance (first come, first served)</h2>
+                <form class="inline" method="post" th:action="@{/admin/queue/admit}">
+                    <button class="btn" type="submit">Admit next</button></form></div>
+            <ol>
+                <li th:each="m : ${waiting}"><span th:text="${m.name}">Name</span>
+                    <span class="tag" th:classappend="${m.type}" th:text="${m.type}">T</span></li>
+            </ol>
+            <p class="muted" th:if="${waiting.isEmpty()}">Nobody is waiting.</p>
+        </div>
+        <div class="card">
+            <div class="bar"><h2 style="margin:0">Requests (by member priority)</h2>
+                <form class="inline" method="post" th:action="@{/admin/queue/process}">
+                    <button class="btn" type="submit">Process next</button></form></div>
+            <ol>
+                <li th:each="r : ${pending}">
+                    <span th:text="${r.type}">T</span> from <span th:text="${r.memberName}">Name</span>
+                    <span class="tag" th:classappend="${r.memberType}" th:text="${r.memberType}">T</span>
+                </li>
+            </ol>
+            <p class="muted" th:if="${pending.isEmpty()}">No pending requests.</p>
+        </div>
+    </div>
+    <div class="card tw">
+        <h2>Processed requests</h2>
+        <table>
+            <tr><th>#</th><th>Member</th><th>Type</th><th>Status</th></tr>
+            <tr th:each="r : ${processed}">
+                <td th:text="${r.id}">1</td><td th:text="${r.memberName}">n</td><td th:text="${r.type}">t</td>
+                <td><span class="tag" th:classappend="${r.status}" th:text="${r.status}">DONE</span></td>
+            </tr>
+            <tr th:if="${processed.isEmpty()}"><td colspan="4" class="muted">Nothing processed yet.</td></tr>
+        </table>
+    </div>
+</main>
+</body>
+</html>

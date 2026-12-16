@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Admin login')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('public')}"></header>
+<main style="max-width:460px">
+    <div th:replace="~{fragments :: messages}"></div>
+    <div class="card">
+        <h1>Admin panel</h1>
+        <form th:action="@{/admin/login}" method="post">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" required="required" autofocus="autofocus"/>
+            <p class="muted">Password is set in <code>application.properties</code> (gym.admin.password).</p>
+            <button class="btn" type="submit">Log in</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

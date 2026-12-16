@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Dashboard')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('admin')}"></header>
+<main>
+    <div th:replace="~{fragments :: messages}"></div>
+    <h1>Dashboard</h1>
+    <div class="stats">
+        <div class="stat"><b th:text="${report.totalMembers()}">0</b><span>members</span></div>
+        <div class="stat"><b th:text="${#numbers.formatDecimal(report.totalRevenue(), 1, 'WHITESPACE', 2, 'POINT')}">0</b><span>monthly revenue, som</span></div>
+        <div class="stat"><b th:text="${report.waiting()}">0</b><span>waiting at the entrance</span></div>
+        <div class="stat"><b th:text="${report.pendingRequests()}">0</b><span>pending requests</span></div>
+        <div class="stat"><b th:text="${report.trainers()}">0</b><span>trainers</span></div>
+        <div class="stat"><b th:text="${report.classes()}">0</b><span>group classes</span></div>
+    </div>
+    <div class="card">
+        <h2>Revenue by membership type</h2>
+        <div class="tw"><table>
+            <tr><th>Type</th><th class="num">Members</th><th class="num">Revenue, som</th></tr>
+            <tr th:each="row : ${report.byType()}">
+                <td><span class="tag" th:classappend="${row.type()}" th:text="${row.type()}">TYPE</span></td>
+                <td class="num" th:text="${row.members()}">0</td>
+                <td class="num" th:text="${#numbers.formatDecimal(row.revenue(), 1, 'WHITESPACE', 2, 'POINT')}">0</td>
+            </tr>
+            <tr>
+                <th>Total</th>
+                <th class="num" th:text="${report.totalMembers()}">0</th>
+                <th class="num" th:text="${#numbers.formatDecimal(report.totalRevenue(), 1, 'WHITESPACE', 2, 'POINT')}">0</th>
+            </tr>
+        </table></div>
+        <p class="muted" th:text="'Most active member: ' + ${report.mostActiveName()} + ' (' + ${report.mostActiveVisits()} + ' visits). Requests processed: ' + ${report.processedRequests()} + '.'">Most active</p>
+    </div>
+</main>
+</body>
+</html>

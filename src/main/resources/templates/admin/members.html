@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Members')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('admin')}"></header>
+<main>
+    <div th:replace="~{fragments :: messages}"></div>
+    <div class="bar">
+        <h1 style="margin:0">Members</h1>
+        <a class="btn" th:href="@{/admin/members/new}">+ New member</a>
+    </div>
+    <form class="card row" th:action="@{/admin/members}" method="get">
+        <div><label for="q">Search (name or ID)</label><input id="q" name="q" th:value="${q}"/></div>
+        <div><label for="type">Type</label>
+            <select id="type" name="type">
+                <option value="">All</option>
+                <option th:each="t : ${types}" th:value="${t}" th:text="${t}" th:selected="${t == type}">T</option>
+            </select></div>
+        <div><label for="sort">Sort by</label>
+            <select id="sort" name="sort">
+                <option value="id" th:selected="${sort == 'id'}">ID</option>
+                <option value="name" th:selected="${sort == 'name'}">Name</option>
+                <option value="age" th:selected="${sort == 'age'}">Age</option>
+                <option value="payment" th:selected="${sort == 'payment'}">Payment (high first)</option>
+            </select></div>
+        <button class="btn" type="submit">Apply</button>
+    </form>
+    <div class="card tw">
+        <table>
+            <tr><th>ID</th><th>Name</th><th>Age</th><th>Type</th><th>Details</th><th class="num">Fee</th><th class="num">Pays / month</th></tr>
+            <tr th:each="m : ${members}">
+                <td><a th:href="@{/admin/members/{id}(id=${m.id})}" th:text="${m.id}">M001</a></td>
+                <td th:text="${m.name}">Name</td>
+                <td th:text="${m.age}">20</td>
+                <td><span class="tag" th:classappend="${m.type}" th:text="${m.type}">T</span></td>
+                <td th:switch="${m.type.name()}" class="muted">
+                    <span th:case="'CORPORATE'" th:text="${m.company} + ', ' + ${m.employees} + ' employees'">c</span>
+                    <span th:case="'STUDENT'" th:text="${m.university} + ', -' + ${m.discount} + '%'">s</span>
+                    <span th:case="'PREMIUM'" th:text="'trainer: ' + ${m.trainerLicense != null ? m.trainerLicense : '-'} + ', sessions: ' + ${m.freeSessions}">p</span>
+                    <span th:case="*">-</span>
+                </td>
+                <td class="num" th:text="${#numbers.formatDecimal(m.monthlyFee, 1, 'WHITESPACE', 2, 'POINT')}">0</td>
+                <td class="num" th:text="${#numbers.formatDecimal(m.monthlyPayment, 1, 'WHITESPACE', 2, 'POINT')}">0</td>
+            </tr>
+            <tr th:if="${members.isEmpty()}"><td colspan="7" class="muted">Nothing found.</td></tr>
+        </table>
+    </div>
+</main>
+</body>
+</html>

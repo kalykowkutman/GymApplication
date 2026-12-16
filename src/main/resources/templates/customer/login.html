@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Member login')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('public')}"></header>
+<main style="max-width:460px">
+    <div th:replace="~{fragments :: messages}"></div>
+    <div class="card">
+        <h1>Member login</h1>
+        <form th:action="@{/customer/login}" method="post">
+            <label for="memberId">Your member ID</label>
+            <input id="memberId" name="memberId" placeholder="M001" required="required" autofocus="autofocus"/>
+            <p class="muted">Demo members: M001, M002, M003 (premium), M005 (corporate), M007 (student).</p>
+            <button class="btn" type="submit">Log in</button>
+            <a class="btn sec" th:href="@{/customer/signup}">Sign up</a>
+        </form>
+    </div>
+</main>
+</body>
+</html>
